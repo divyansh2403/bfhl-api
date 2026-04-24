@@ -48,35 +48,27 @@ app.post("/bfhl", (req, res) => {
   let total_cycles = 0;
 
   function buildTree(node, visited = new Set()) {
-    if (visited.has(node)) {
+  if (visited.has(node)) {
+    return null;
+  }
+
+  visited.add(node);
+
+  const children = graph[node] || [];
+  const obj = {};
+  obj[node] = {};
+
+  for (let child of children) {
+    const subtree = buildTree(child, new Set(visited));
+    if (subtree === null) {
+      total_cycles++;
       return null;
     }
-
-    visited.add(node);
-
-    const children = graph[node] || {};
-    const obj = {};
-
-    const childList = graph[node] || [];
-
-    if (childList.length === 0) {
-      obj[node] = {};
-      return obj;
-    }
-
-    obj[node] = {};
-
-    for (let child of childList) {
-      const subtree = buildTree(child, new Set(visited));
-      if (subtree === null) {
-        total_cycles++;
-        return null;
-      }
-      Object.assign(obj[node], subtree);
-    }
-
-    return obj;
+    Object.assign(obj[node], subtree);
   }
+
+  return obj;
+}
 
   function getDepth(tree) {
     const key = Object.keys(tree)[0];
